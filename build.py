@@ -126,13 +126,35 @@ def _add_atlas_section():
     if "<!--ATLASPROMO-->" in _t:
         _t = re.sub(r"<!--ATLASPROMO-->.*?<!--/ATLASPROMO-->\n?", lambda m: _ATLAS_PROMO, _t, count=1, flags=re.S)
     elif _ATLAS_OLD in _t:
-        _t = _t.replace(_ATLAS_OLD, _ATLAS_PROMO, 1)
+        _t = _t.replace(_ATLAS_OLD, _ATLAS_PROMO + '</main>\n\n<main id="country-view" class="hidden">', 1)
     elif _ATLAS_ANCHOR in _t:
-        _t = _t.replace(_ATLAS_ANCHOR, "</section>\n" + _ATLAS_PROMO + "</main>", 1)
+        _t = _t.replace(_ATLAS_ANCHOR, "</section>\n" + _ATLAS_PROMO
+                        + '</main>\n\n<main id="country-view" class="hidden"></main>', 1)
     if _t != _o:
         open(SRC_HTML, "w", encoding="utf-8").write(_t)
         print("index.html: JOURNEY ATLAS バナーを更新")
 _add_atlas_section()
+
+
+# --- country-view（トップページ内の国ページ領域）が消えていたら復元する ---
+def _ensure_country_view():
+    try:
+        _t = open(SRC_HTML, encoding="utf-8").read()
+    except Exception:
+        return
+    if 'id="country-view"' in _t:
+        return
+    _cv = '\n<main id="country-view" class="hidden"></main>\n'
+    _o = _t
+    if "<!--/ATLASPROMO-->\n</main>\n" in _t:
+        _t = _t.replace("<!--/ATLASPROMO-->\n</main>\n",
+                        "<!--/ATLASPROMO-->\n</main>\n" + _cv, 1)
+    elif '<footer class="colophon">' in _t:
+        _t = _t.replace('<footer class="colophon">', _cv + '\n<footer class="colophon">', 1)
+    if _t != _o:
+        open(SRC_HTML, "w", encoding="utf-8").write(_t)
+        print("index.html: country-view を復元")
+_ensure_country_view()
 
 
 
